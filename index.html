@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMI Car Graphics CV Validator</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, button, pre {
+            width: 100%;
+            margin-top: 10px;
+        }
+        pre {
+            background-color: #282c34;
+            padding: 10px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>HMI Car Graphics CV Validator</h1>
+    <textarea id="input" rows="10">
+{
+    "image1": [1, 2, 3, 4, 5],
+    "image2": [1, 2, 3, 4, 5],
+    "overlay1": "speedometer",
+    "overlay2": "speedometer"
+}
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+
+    <script>
+        function structuralSimilarity(image1, image2) {
+            return sum(abs(a - b) for a, b in zip(image1, image2)) / len(image1);
+        }
+
+        function featureMatcher(image1, image2) {
+            return sum(1 for a, b in zip(image1, image2) if a == b);
+        }
+
+        function validateOverlay(overlay1, overlay2) {
+            return overlay1 == overlay2;
+        }
+
+        function demo() {
+            const input = JSON.parse(document.getElementById('input').value);
+            const { image1, image2, overlay1, overlay2 } = input;
+            return {
+                "structural_similarity": structuralSimilarity(image1, image2),
+                "feature_matcher": featureMatcher(image1, image2),
+                "overlay_validation": validateOverlay(overlay1, overlay2)
+            };
+        }
+
+        document.getElementById('run').addEventListener('click', () => {
+            const result = demo();
+            document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+        });
+
+        window.onload = () => {
+            const result = demo();
+            document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+        };
+    </script>
+</body>
+</html>
